@@ -4,47 +4,47 @@
 <meta charset="UTF-8">
 <title>Calendrier & Accueil NOREALP</title>
 <style>
-body { background: #f4f6f9; color: #1e293b; font-family: 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; height: 100vh; margin: 0; text-align: center; padding-top: 2.5vh; padding-bottom: 11vh; box-sizing: border-box; overflow: hidden; }
+body { background: #0f172a; color: #f8fafc; font-family: 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; height: 100vh; margin: 0; text-align: center; padding-top: 2.5vh; padding-bottom: 11vh; box-sizing: border-box; overflow: hidden; }
 
 /* En-tête totalement fixe */
 #entete-fixe { display: flex; flex-direction: column; align-items: center; width: 100%; flex-shrink: 0; }
-#logo { max-height: 7.5vh; max-width: 50vw; margin-bottom: 0.8vh; object-fit: contain; }
-#heure { font-size: 5.5vw; font-weight: bold; color: #0066CC; line-height: 1; }
+#logo { max-height: 7.5vh; max-width: 50vw; margin-bottom: 1vh; object-fit: contain; background: #f8fafc; padding: 0.6vh 1.8vw; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+#heure { font-size: 5.5vw; font-weight: bold; color: #38bdf8; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
 #date-ligne { display: flex; align-items: center; justify-content: center; gap: 1.5vw; margin: 0.6vh 0 1.4vh 0; }
-#date { font-size: 2.3vw; text-transform: capitalize; color: #475569; font-weight: 500; }
+#date { font-size: 2.3vw; text-transform: capitalize; color: #cbd5e1; font-weight: 500; }
 #semaine-badge { background: #0066CC; color: #ffffff; font-size: 1.3vw; font-weight: bold; padding: 0.3vh 1.1vw; border-radius: 50px; letter-spacing: 1px; }
 
-.carte { background: #ffffff; padding: 1.3vh 3.5vw; border-radius: 16px; margin: 0.6vh; width: 80%; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06); border-left: 10px solid #0066CC; transition: opacity 0.4s ease, border-color 0.4s ease; box-sizing: border-box; }
-.carte.rouge { border-left-color: #D91E36; }
-.carte.bleue-accueil { border-left-color: #0066CC; }
+.carte { background: #1e293b; padding: 1.3vh 3.5vw; border-radius: 16px; margin: 0.6vh; width: 80%; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35); border-left: 10px solid #38bdf8; transition: opacity 0.4s ease, border-color 0.4s ease; box-sizing: border-box; }
+.carte.rouge { border-left-color: #f43f5e; }
+.carte.bleue-accueil { border-left-color: #38bdf8; }
 
 /* Cadre dynamique à hauteur stable */
 #carte-dynamique { flex: 1; max-height: 36vh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 
-.titre { font-size: 1.2vw; color: #64748b; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; }
-.titre.rouge-texte { color: #D91E36; }
-.titre.bleu-texte { color: #0066CC; }
-.valeur { font-size: 2.3vw; font-weight: bold; margin-top: 4px; color: #0066CC; }
+.titre { font-size: 1.2vw; color: #94a3b8; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; }
+.titre.rouge-texte { color: #fb7185; }
+.titre.bleu-texte { color: #38bdf8; }
+.valeur { font-size: 2.3vw; font-weight: bold; margin-top: 4px; color: #f8fafc; }
 
-.anniv { color: #D91E36; display: flex; flex-direction: column; gap: 0.7vh; align-items: center; margin-top: 0.5vh; }
+.anniv { color: #fb7185; display: flex; flex-direction: column; gap: 0.7vh; align-items: center; margin-top: 0.5vh; }
 .ligne-anniv { display: flex; align-items: center; justify-content: center; gap: 1.2vw; font-size: 2.1vw; }
 
-#conteneur-semaines { display: none; width: 100%; margin-top: 1vh; padding-top: 0.8vh; border-top: 2px dashed #e2e8f0; gap: 2vw; justify-content: center; }
-.bloc-semaine { flex: 1; font-size: 1.45vw; color: #475569; font-weight: 600; }
-.bloc-semaine.separateur { border-left: 2px solid #f1f5f9; padding-left: 2vw; }
+#conteneur-semaines { display: none; width: 100%; margin-top: 1vh; padding-top: 0.8vh; border-top: 2px dashed #334155; gap: 2vw; justify-content: center; }
+.bloc-semaine { flex: 1; font-size: 1.45vw; color: #e2e8f0; font-weight: 600; }
+.bloc-semaine.separateur { border-left: 2px solid #334155; padding-left: 2vw; }
 .semaine-titre { font-size: 1.05vw; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 4px; }
 .ligne-semaine { display: flex; align-items: center; justify-content: center; gap: 0.6vw; margin: 3px 0; }
 
 .liste-visiteurs { display: flex; flex-direction: column; gap: 0.9vh; margin-top: 0.9vh; width: 100%; }
-.visiteur-item { background: #f8fafc; padding: 0.9vh 2.5vw; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+.visiteur-item { background: #0f172a; padding: 0.9vh 2.5vw; border-radius: 12px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
 .visiteur-info { text-align: left; }
-.visiteur-nom { font-size: 2vw; font-weight: bold; color: #0066CC; }
-.visiteur-soc { font-size: 1.5vw; color: #475569; font-weight: 600; margin-left: 0.8vw; }
-.visiteur-details { text-align: right; font-size: 1.35vw; color: #64748b; display: flex; align-items: center; gap: 1.2vw; }
+.visiteur-nom { font-size: 2vw; font-weight: bold; color: #38bdf8; }
+.visiteur-soc { font-size: 1.5vw; color: #cbd5e1; font-weight: 600; margin-left: 0.8vw; }
+.visiteur-details { text-align: right; font-size: 1.35vw; color: #94a3b8; display: flex; align-items: center; gap: 1.2vw; }
 .badge-heure { background: #0066CC; color: #ffffff; padding: 0.3vh 0.9vw; border-radius: 8px; font-weight: bold; }
 
 /* Bandeau d'actualités sur 2 lignes */
-#bandeau-actu { position: fixed; bottom: 0; left: 0; width: 100%; height: 11vh; background: #0066CC; color: #ffffff; display: none; flex-direction: column; justify-content: center; border-top: 4px solid #D91E36; z-index: 100; box-shadow: 0 -4px 20px rgba(0,0,0,0.12); padding: 0 3vw; box-sizing: border-box; text-align: left; }
+#bandeau-actu { position: fixed; bottom: 0; left: 0; width: 100%; height: 11vh; background: #0052a3; color: #ffffff; display: none; flex-direction: column; justify-content: center; border-top: 4px solid #D91E36; z-index: 100; box-shadow: 0 -4px 20px rgba(0,0,0,0.4); padding: 0 3vw; box-sizing: border-box; text-align: left; }
 #actu-contenu { transition: opacity 0.45s ease, transform 0.45s ease; width: 100%; }
 #actu-contenu.transition-out { opacity: 0; transform: translateY(10px); }
 #actu-ligne1 { display: flex; align-items: center; gap: 1vw; margin-bottom: 0.5vh; }
@@ -55,22 +55,22 @@ body { background: #f4f6f9; color: #1e293b; font-family: 'Segoe UI', Arial, sans
 .texte-defile { animation: defilementActu linear infinite; }
 @keyframes defilementActu { 0% { transform: translateX(0); } 15% { transform: translateX(0); } 85% { transform: translateX(var(--decalage)); } 100% { transform: translateX(var(--decalage)); } }
 
-/* Calibration des logos */
-.logo-soc { object-fit: contain; vertical-align: middle; }
+/* Calibration des logos avec pastille claire anti-contraste */
+.logo-soc { object-fit: contain; vertical-align: middle; background: #f8fafc; padding: 2px 8px; border-radius: 6px; }
 .logo-menos { height: 2.5vh; }
 .logo-norealp { height: 3.1vh; }
 .logo-norealp-aquitaine { height: 4.0vh; }
 .logo-eos { height: 3.6vh; }
 .logo-eos-sept-vallees { height: 3.6vh; }
-.logo-pandora { height: 6.1vh; margin: -1.3vh -1vw; }
+.logo-pandora { height: 4.8vh; padding: 0 4px; }
 
-.logo-soc-petit { object-fit: contain; vertical-align: middle; }
+.logo-soc-petit { object-fit: contain; vertical-align: middle; background: #f8fafc; padding: 1px 6px; border-radius: 4px; }
 .logo-petit-menos { height: 1.6vh; }
 .logo-petit-norealp { height: 2.1vh; }
 .logo-petit-norealp-aquitaine { height: 2.7vh; }
 .logo-petit-eos { height: 2.4vh; }
 .logo-petit-eos-sept-vallees { height: 2.4vh; }
-.logo-petit-pandora { height: 3.9vh; margin: -0.8vh -0.5vw; }
+.logo-petit-pandora { height: 3.2vh; padding: 0 3px; }
 </style>
 </head>
 <body onclick="document.documentElement.requestFullscreen()">
