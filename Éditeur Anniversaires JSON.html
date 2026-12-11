@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Éditeur Anniversaires & Sociétés (JSON)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Scrollbar personnalisée pour l'aperçu JSON */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Zone de notification (Toast) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- En-tête principal -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.704 2.704 0 00-3 0 2.704 2.704 0 01-3 0 2.701 2.701 0 00-1.5-.454M9 6v2m3-2v2m3-2v2M9 3h.01M12 3h.01M15 3h.01M21 21v-7a2 2 0 00-2-2H5a2 2 0 00-2 2v7h18zm-3-9v-2a2 2 0 00-2-2H8a2 2 0 00-2 2v2h12z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">Gestionnaire d'Anniversaires</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">Éditeur visuel pour <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600 font-medium">anniversaires.json</code></p>
+                </div>
+            </div>
+
+            <!-- Boutons d'action globaux -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Bouton Importer -->
+                <label for="file-import" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Importer JSON</span>
+                    <input type="file" id="file-import" accept=".json,application/json" class="hidden">
+                </label>
+
+                <!-- Bouton Aperçu JSON -->
+                <button onclick="openJsonModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    <span class="hidden sm:inline">Voir JSON</span>
+                </button>
+
+                <!-- Bouton Copier JSON -->
+                <button onclick="copyJsonToClipboard()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition-colors" title="Copier le code JSON dans le presse-papiers">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span class="hidden sm:inline">Copier</span>
+                </button>
+
+                <!-- Bouton Télécharger JSON -->
+                <button onclick="downloadJson()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-200 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Télécharger anniversaires.json</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation par onglets -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-6 border-t border-slate-100">
+            <button id="tab-btn-anniversaires" onclick="switchTab('anniversaires')" class="py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 transition-colors">
+                <span>Anniversaires</span>
+                <span id="badge-count-anniversaires" class="bg-indigo-100 text-indigo-700 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+            <button id="tab-btn-societes" onclick="switchTab('societes')" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-colors">
+                <span>Sociétés & Logos</span>
+                <span id="badge-count-societes" class="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Zone de glisser-déposer (overlay global lors du survol avec un fichier) -->
+    <div id="dropzone-overlay" class="fixed inset-0 bg-indigo-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full text-center border-2 border-dashed border-indigo-500 shadow-2xl">
+            <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Déposez votre fichier JSON ici</h3>
+            <p class="text-sm text-slate-500">Les données actuelles seront remplacées par le contenu du fichier importé.</p>
+        </div>
+    </div>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ============================================================== -->
+        <!-- ONGLET 1 : GESTION DES ANNIVERSAIRES                           -->
+        <!-- ============================================================== -->
+        <section id="view-anniversaires" class="space-y-6 fade-in">
+            
+            <!-- Carte : Ajouter / Modifier un anniversaire -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="form-anniv-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        Ajouter un anniversaire
+                    </h2>
+                    <button id="btn-cancel-edit-anniv" onclick="resetAnnivForm()" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg">
+                        Annuler la modification
+                    </button>
+                </div>
+
+                <form id="form-anniversaire" onsubmit="handleSaveAnniversaire(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                    <!-- Sélecteur Jour -->
+                    <div class="lg:col-span-2">
+                        <label for="input-jour" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Jour</label>
+                        <select id="input-jour" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                            <!-- Rempli dynamiquement 01..31 -->
+                        </select>
+                    </div>
+
+                    <!-- Sélecteur Mois -->
+                    <div class="lg:col-span-3">
+                        <label for="input-mois" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Mois</label>
+                        <select id="input-mois" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                            <option value="01">01 - Janvier</option>
+                            <option value="02">02 - Février</option>
+                            <option value="03">03 - Mars</option>
+                            <option value="04">04 - Avril</option>
+                            <option value="05">05 - Mai</option>
+                            <option value="06">06 - Juin</option>
+                            <option value="07">07 - Juillet</option>
+                            <option value="08">08 - Août</option>
+                            <option value="09">09 - Septembre</option>
+                            <option value="10">10 - Octobre</option>
+                            <option value="11">11 - Novembre</option>
+                            <option value="12">12 - Décembre</option>
+                        </select>
+                    </div>
+
+                    <!-- Champ Prénom NOM -->
+                    <div class="lg:col-span-3">
+                        <label for="input-nom" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Prénom & NOM</label>
+                        <input type="text" id="input-nom" required placeholder="Ex: Jean DUPONT" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+
+                    <!-- Sélecteur Société -->
+                    <div class="lg:col-span-2">
+                        <label for="input-societe" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Société</label>
+                        <select id="input-societe" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                            <!-- Rempli dynamiquement depuis logosSocietes -->
+                        </select>
+                    </div>
+
+                    <!-- Bouton Valider -->
+                    <div class="lg:col-span-2">
+                        <button type="submit" id="btn-submit-anniv" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span id="btn-submit-anniv-text">Ajouter</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Barre de recherche et filtres -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="relative flex-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input type="text" id="search-input" oninput="renderAnniversaires()" placeholder="Rechercher un nom ou une société..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                </div>
+
+                <div class="flex flex-wrap sm:flex-nowrap gap-3">
+                    <select id="filter-mois" onchange="renderAnniversaires()" class="w-full sm:w-44 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:bg-white focus:border-indigo-500 outline-none">
+                        <option value="">Tous les mois</option>
+                        <option value="01">Janvier</option>
+                        <option value="02">Février</option>
+                        <option value="03">Mars</option>
+                        <option value="04">Avril</option>
+                        <option value="05">Mai</option>
+                        <option value="06">Juin</option>
+                        <option value="07">Juillet</option>
+                        <option value="08">Août</option>
+                        <option value="09">Septembre</option>
+                        <option value="10">Octobre</option>
+                        <option value="11">Novembre</option>
+                        <option value="12">Décembre</option>
+                    </select>
+
+                    <select id="filter-societe" onchange="renderAnniversaires()" class="w-full sm:w-48 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:bg-white focus:border-indigo-500 outline-none">
+                        <option value="">Toutes les sociétés</option>
+                        <!-- Rempli dynamiquement -->
+                    </select>
+
+                    <button onclick="resetFilters()" class="px-3 py-2 rounded-xl text-sm text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0" title="Réinitialiser les filtres">
+                        Réinitialiser
+                    </button>
+                </div>
+            </div>
+
+            <!-- Liste des anniversaires -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <span id="filtered-stats" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Affichage de tous les anniversaires</span>
+                    <button onclick="resetToDefaultData()" class="text-xs text-slate-400 hover:text-rose-600 transition-colors">
+                        Restaurer les données d'origine
+                    </button>
+                </div>
+
+                <div id="anniversaires-list" class="divide-y divide-slate-100">
+                    <!-- Généré dynamiquement en JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- ONGLET 2 : GESTION DES SOCIÉTÉS & LOGOS                        -->
+        <!-- ============================================================== -->
+        <section id="view-societes" class="hidden space-y-6 fade-in">
+            
+            <!-- Carte : Ajouter / Modifier une société -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 id="form-soc-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Ajouter une société
+                    </h2>
+                    <button id="btn-cancel-edit-soc" onclick="resetSocieteForm()" class="hidden text-xs font-medium text-slate-500 hover:text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg">
+                        Annuler la modification
+                    </button>
+                </div>
+
+                <form id="form-societe" onsubmit="handleSaveSociete(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                    <div class="sm:col-span-5">
+                        <label for="input-soc-nom" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nom de la société</label>
+                        <input type="text" id="input-soc-nom" required placeholder="Ex: NOREALP SUD" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm uppercase focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+
+                    <div class="sm:col-span-5">
+                        <label for="input-soc-logo" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Nom du fichier logo (.png, .svg...)</label>
+                        <input type="text" id="input-soc-logo" required placeholder="Ex: norealp-sud.png" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <span id="btn-submit-soc-text">Ajouter</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Liste des sociétés -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Référentiel des sociétés (<code class="text-slate-700">logosSocietes</code>)</span>
+                </div>
+                <div id="societes-list" class="divide-y divide-slate-100">
+                    <!-- Généré dynamiquement en JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- MODALE : APERÇU DU CODE JSON BRUT                              -->
+    <!-- ============================================================== -->
+    <div id="json-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-indigo-600"></span>
+                    <h3 class="font-bold text-slate-900">Aperçu de <code class="text-indigo-600">anniversaires.json</code></h3>
+                </div>
+                <button onclick="closeJsonModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="p-4 bg-slate-900 text-slate-100 overflow-auto flex-1 font-mono text-xs leading-relaxed">
+                <pre id="json-preview-content"></pre>
+            </div>
+
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end gap-3">
+                <button onclick="copyJsonToClipboard()" class="px-4 py-2 rounded-xl text-sm font-medium bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition-colors">
+                    Copier le JSON
+                </button>
+                <button onclick="downloadJson()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                    Télécharger le fichier
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODALE : CONFIRMATION DE SUPPRESSION                           -->
+    <!-- ============================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">Confirmer la suppression</h3>
+                    <p id="confirm-modal-text" class="text-sm text-slate-600 mt-1">Êtes-vous sûr de vouloir supprimer cet élément ?</p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                    Annuler
+                </button>
+                <button id="confirm-modal-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors">
+                    Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DONNÉES PAR DÉFAUT EXACTES (anniversaires.json)
+        // =========================================================================
+        const DEFAULT_DATA = {
+            "logosSocietes": {
+                "NOREALP": "norealp.png",
+                "NOREALP AQUITAINE": "norealp-aquitaine.png",
+                "MENOS": "menos.png",
+                "PANDORA": "pandora.png",
+                "EOS": "eos.png",
+                "EOS SEPT VALLEES": "eos-sept-vallees.png"
+            },
+            "anniversaires": {
+                "18-01": [{ "nom": "Julien HACHE", "societe": "NOREALP" }],
+                "23-01": [{ "nom": "Antoine LEPEZ", "societe": "NOREALP" }, { "nom": "Xavier CORNILLOT", "societe": "EOS" }],
+                "27-01": [{ "nom": "Karine FOUCAL", "societe": "NOREALP" }],
+                "30-01": [{ "nom": "Yves VANHOYE", "societe": "NOREALP" }],
+                "01-02": [{ "nom": "Dylan GUILBERT", "societe": "EOS SEPT VALLEES" }],
+                "09-02": [{ "nom": "Toufik SBOUI", "societe": "EOS" }],
+                "10-02": [{ "nom": "Sébastien FORESTIER", "societe": "EOS" }],
+                "11-02": [{ "nom": "Geneviève AUTIER", "societe": "NOREALP" }],
+                "18-02": [{ "nom": "Alexandre GERARD", "societe": "EOS" }],
+                "22-02": [{ "nom": "Alexandre HUMEZ", "societe": "NOREALP" }],
+                "26-02": [{ "nom": "Rabah AMOURA", "societe": "EOS" }],
+                "01-03": [{ "nom": "Clément MAGOT", "societe": "EOS SEPT VALLEES" }],
+                "04-03": [{ "nom": "Benoit POKASZEWSKI", "societe": "NOREALP" }],
+                "07-03": [{ "nom": "Pierre SALMON", "societe": "EOS" }],
+                "10-03": [{ "nom": "David TAAMALLAH", "societe": "NOREALP" }, { "nom": "François POUCHAIN", "societe": "EOS" }],
+                "16-03": [{ "nom": "Alexandre DELIEGE", "societe": "NOREALP" }, { "nom": "Maxime FLAQUET", "societe": "NOREALP" }],
+                "19-03": [{ "nom": "Vincent CEUGNIET", "societe": "NOREALP" }],
+                "04-04": [{ "nom": "Samuel MORVAN", "societe": "NOREALP" }],
+                "05-04": [{ "nom": "Mélanie HERBAUX", "societe": "NOREALP" }],
+                "12-04": [{ "nom": "Jérémy DELATTRE", "societe": "EOS" }, { "nom": "Christophe LHERBIER", "societe": "EOS" }],
+                "23-04": [{ "nom": "Ali MOUHEB", "societe": "NOREALP" }],
+                "27-04": [{ "nom": "Ludivine DUFOUR", "societe": "EOS SEPT VALLEES" }],
+                "07-05": [{ "nom": "Laurence HOEL", "societe": "NOREALP" }],
+                "25-05": [{ "nom": "Mathieu LEMAITRE", "societe": "EOS SEPT VALLEES" }],
+                "29-05": [{ "nom": "Guillaume PERIE", "societe": "NOREALP" }],
+                "30-05": [{ "nom": "Sylvie CANDELIER", "societe": "NOREALP" }],
+                "07-06": [{ "nom": "Michael DETOUT", "societe": "EOS" }],
+                "11-06": [{ "nom": "Frédéric PASQUINE", "societe": "NOREALP" }],
+                "25-06": [{ "nom": "Enzo DELATTRE", "societe": "EOS" }],
+                "02-07": [{ "nom": "Thibaut FLEURANT", "societe": "EOS SEPT VALLEES" }],
+                "09-07": [{ "nom": "Fabrice DOASSANS", "societe": "MENOS" }],
+                "10-07": [{ "nom": "Hermann MOREL", "societe": "EOS SEPT VALLEES" }],
+                "20-07": [{ "nom": "Virginie CANDELIER", "societe": "NOREALP" }],
+                "21-07": [{ "nom": "Alban LEFEBVRE", "societe": "NOREALP" }],
+                "27-07": [{ "nom": "Jean-Rémy PERUS", "societe": "NOREALP" }],
+                "03-08": [{ "nom": "Youssouf SAMASSA", "societe": "NOREALP" }],
+                "04-08": [{ "nom": "Olivier DUCATEZ", "societe": "EOS" }],
+                "06-08": [{ "nom": "Patrick RODRIGUES", "societe": "NOREALP" }],
+                "07-08": [{ "nom": "Nathan VAHE", "societe": "NOREALP" }],
+                "10-08": [{ "nom": "Erwan HOLQUIN", "societe": "NOREALP" }, { "nom": "Loïc TAAMALLAH", "societe": "EOS" }],
+                "12-08": [{ "nom": "Maxime CREPIN", "societe": "NOREALP" }],
+                "14-08": [{ "nom": "Lucas LEMAL", "societe": "PANDORA" }, { "nom": "Coralie DELABROYE", "societe": "EOS" }],
+                "31-08": [{ "nom": "Christian RUSCH", "societe": "NOREALP" }],
+                "05-09": [{ "nom": "Sébastien LEGRAND", "societe": "NOREALP" }],
+                "14-09": [{ "nom": "Jérome POCHET", "societe": "NOREALP" }],
+                "15-09": [{ "nom": "Mehdi MARZAK", "societe": "EOS" }],
+                "19-09": [{ "nom": "Nicolas NAFRE", "societe": "NOREALP" }, { "nom": "Benjamin COINTRE", "societe": "EOS SEPT VALLEES" }],
+                "21-09": [{ "nom": "Jules COPPE", "societe": "NOREALP" }],
+                "22-09": [{ "nom": "Fabrice HENEBELLE", "societe": "EOS" }],
+                "29-09": [{ "nom": "Geoffrey LEPEZ", "societe": "NOREALP" }],
+                "30-09": [{ "nom": "Gaetan MATHUREL", "societe": "EOS SEPT VALLEES" }],
+                "03-10": [{ "nom": "Vincent CHIEUX", "societe": "EOS" }],
+                "04-10": [{ "nom": "Florian KUHN", "societe": "PANDORA" }],
+                "06-10": [{ "nom": "Pierre PETIT", "societe": "NOREALP" }],
+                "21-10": [{ "nom": "Camille POTACHE", "societe": "PANDORA" }],
+                "22-10": [{ "nom": "Stéphane DELEHAYE", "societe": "NOREALP" }],
+                "31-10": [{ "nom": "Julien HARDY", "societe": "NOREALP" }],
+                "02-11": [{ "nom": "Anne-Florence DESMARETZ", "societe": "EOS" }],
+                "12-11": [{ "nom": "Hugo ROPIQUET", "societe": "EOS" }],
+                "14-11": [{ "nom": "Jacky LIS", "societe": "EOS" }],
+                "15-11": [{ "nom": "Jean-Marc BRUGUET", "societe": "NOREALP" }],
+                "23-11": [{ "nom": "Thomas LEROY", "societe": "NOREALP" }],
+                "25-11": [{ "nom": "Sylvain DUTHOO", "societe": "NOREALP" }],
+                "30-11": [{ "nom": "Sébastien DELATTRE", "societe": "EOS" }],
+                "03-12": [{ "nom": "Théo DENONCIN", "societe": "NOREALP" }],
+                "05-12": [{ "nom": "Alexandre TURKOWIAK", "societe": "NOREALP" }],
+                "07-12": [{ "nom": "Emerick DELIENCOURT", "societe": "NOREALP" }],
+                "14-12": [{ "nom": "Benjamin PILLET", "societe": "EOS" }],
+                "15-12": [{ "nom": "Samuel LAZARE", "societe": "NOREALP" }],
+                "18-12": [{ "nom": "Denis BRZEZNIAK", "societe": "NOREALP" }],
+                "25-12": [{ "nom": "Steeve WAREIN", "societe": "NOREALP" }],
+                "30-12": [{ "nom": "Maxime PETIT", "societe": "NOREALP" }]
+            }
+        };
+
+        const MOIS_NOMS = {
+            "01": "Janvier", "02": "Février", "03": "Mars", "04": "Avril",
+            "05": "Mai", "06": "Juin", "07": "Juillet", "08": "Août",
+            "09": "Septembre", "10": "Octobre", "11": "Novembre", "12": "Décembre"
+        };
+
+        // Palette de badges visuels par société
+        const BADGE_COLORS = [
+            "bg-indigo-50 text-indigo-700 border-indigo-200",
+            "bg-emerald-50 text-emerald-700 border-emerald-200",
+            "bg-amber-50 text-amber-700 border-amber-200",
+            "bg-purple-50 text-purple-700 border-purple-200",
+            "bg-sky-50 text-sky-700 border-sky-200",
+            "bg-rose-50 text-rose-700 border-rose-200",
+            "bg-teal-50 text-teal-700 border-teal-200"
+        ];
+
+        // =========================================================================
+        // 2. ÉTAT DE L'APPLICATION
+        // =========================================================================
+        let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        let editingAnnivState = null; // { dateKey: "18-01", index: 0 }
+        let editingSocieteKey = null; // "NOREALP"
+        let pendingConfirmAction = null;
+
+        // =========================================================================
+        // 3. INITIALISATION
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            populateDaySelector();
+            setupDragAndDrop();
+            setupFileInput();
+            refreshAllUI();
+        });
+
+        function populateDaySelector() {
+            const selectJour = document.getElementById("input-jour");
+            selectJour.innerHTML = "";
+            for (let d = 1; d <= 31; d++) {
+                const val = String(d).padStart(2, "0");
+                const opt = document.createElement("option");
+                opt.value = val;
+                opt.textContent = val;
+                selectJour.appendChild(opt);
+            }
+        }
+
+        function refreshAllUI() {
+            populateSocieteSelectors();
+            renderAnniversaires();
+            renderSocietes();
+            updateCounts();
+        }
+
+        function updateCounts() {
+            let totalAnniv = 0;
+            Object.values(appData.anniversaires).forEach(arr => {
+                totalAnniv += arr.length;
+            });
+            document.getElementById("badge-count-anniversaires").textContent = totalAnniv;
+            document.getElementById("badge-count-societes").textContent = Object.keys(appData.logosSocietes).length;
+        }
+
+        // =========================================================================
+        // 4. UTILITAIRES DE TRI ET FORMATAGE
+        // =========================================================================
+        function compareDateKeys(keyA, keyB) {
+            const [dayA, monthA] = keyA.split("-").map(Number);
+            const [dayB, monthB] = keyB.split("-").map(Number);
+            if (monthA !== monthB) return monthA - monthB;
+            return dayA - dayB;
+        }
+
+        function formatDateReadable(dateKey) {
+            const [day, month] = dateKey.split("-");
+            const dayNum = parseInt(day, 10);
+            const dayLabel = dayNum === 1 ? "1er" : dayNum;
+            return `${dayLabel} ${MOIS_NOMS[month] || month}`;
+        }
+
+        function getSocieteBadgeClass(societeName) {
+            const keys = Object.keys(appData.logosSocietes);
+            const idx = keys.indexOf(societeName);
+            if (idx === -1) return "bg-slate-100 text-slate-700 border-slate-200";
+            return BADGE_COLORS[idx % BADGE_COLORS.length];
+        }
+
+        function getFormattedJsonString() {
+            // Reconstruction propre avec tri chronologique des clés JJ-MM
+            const sortedAnniversaires = {};
+            const sortedKeys = Object.keys(appData.anniversaires)
+                .filter(k => Array.isArray(appData.anniversaires[k]) && appData.anniversaires[k].length > 0)
+                .sort(compareDateKeys);
+
+            sortedKeys.forEach(key => {
+                sortedAnniversaires[key] = appData.anniversaires[key].map(item => ({
+                    nom: item.nom,
+                    societe: item.societe
+                }));
+            });
+
+            const exportObj = {
+                logosSocietes: { ...appData.logosSocietes },
+                anniversaires: sortedAnniversaires
+            };
+
+            return JSON.stringify(exportObj, null, 4);
+        }
+
+        // =========================================================================
+        // 5. NAVIGATION PAR ONGLETS
+        // =========================================================================
+        function switchTab(tabName) {
+            const viewAnniv = document.getElementById("view-anniversaires");
+            const viewSoc = document.getElementById("view-societes");
+            const btnAnniv = document.getElementById("tab-btn-anniversaires");
+            const btnSoc = document.getElementById("tab-btn-societes");
+
+            if (tabName === "anniversaires") {
+                viewAnniv.classList.remove("hidden");
+                viewSoc.classList.add("hidden");
+
+                btnAnniv.className = "py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 transition-colors";
+                btnSoc.className = "py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-colors";
+            } else {
+                viewAnniv.classList.add("hidden");
+                viewSoc.classList.remove("hidden");
+
+                btnSoc.className = "py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 transition-colors";
+                btnAnniv.className = "py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition-colors";
+            }
+        }
+
+        // =========================================================================
+        // 6. GESTION DES ANNIVERSAIRES (CRUD & RENDU)
+        // =========================================================================
+        function populateSocieteSelectors() {
+            const societes = Object.keys(appData.logosSocietes);
+            const inputSociete = document.getElementById("input-societe");
+            const filterSociete = document.getElementById("filter-societe");
+
+            const currentInputVal = inputSociete.value;
+            const currentFilterVal = filterSociete.value;
+
+            inputSociete.innerHTML = "";
+            filterSociete.innerHTML = '<option value="">Toutes les sociétés</option>';
+
+            societes.forEach(soc => {
+                const opt1 = document.createElement("option");
+                opt1.value = soc;
+                opt1.textContent = soc;
+                inputSociete.appendChild(opt1);
+
+                const opt2 = document.createElement("option");
+                opt2.value = soc;
+                opt2.textContent = soc;
+                filterSociete.appendChild(opt2);
+            });
+
+            if (societes.includes(currentInputVal)) inputSociete.value = currentInputVal;
+            if (societes.includes(currentFilterVal)) filterSociete.value = currentFilterVal;
+        }
+
+        function handleSaveAnniversaire(event) {
+            event.preventDefault();
+
+            const jour = document.getElementById("input-jour").value;
+            const mois = document.getElementById("input-mois").value;
+            const nom = document.getElementById("input-nom").value.trim();
+            const societe = document.getElementById("input-societe").value;
+
+            if (!nom || !societe) {
+                showToast("Veuillez remplir tous les champs.", "error");
+                return;
+            }
+
+            const newDateKey = `${jour}-${mois}`;
+            const newEntry = { nom, societe };
+
+            // Si on est en mode édition, on retire l'ancienne entrée
+            if (editingAnnivState) {
+                const { dateKey: oldKey, index: oldIdx } = editingAnnivState;
+                if (appData.anniversaires[oldKey]) {
+                    appData.anniversaires[oldKey].splice(oldIdx, 1);
+                    if (appData.anniversaires[oldKey].length === 0) {
+                        delete appData.anniversaires[oldKey];
+                    }
+                }
+                showToast(`Anniversaire de ${nom} mis à jour !`, "success");
+            } else {
+                showToast(`Anniversaire de ${nom} ajouté (${formatDateReadable(newDateKey)}).`, "success");
+            }
+
+            // Ajout de la nouvelle entrée
+            if (!appData.anniversaires[newDateKey]) {
+                appData.anniversaires[newDateKey] = [];
+            }
+            appData.anniversaires[newDateKey].push(newEntry);
+
+            resetAnnivForm();
+            refreshAllUI();
+        }
+
+        function startEditAnniversaire(dateKey, index) {
+            const entry = appData.anniversaires[dateKey]?.[index];
+            if (!entry) return;
+
+            const [jour, mois] = dateKey.split("-");
+            document.getElementById("input-jour").value = jour;
+            document.getElementById("input-mois").value = mois;
+            document.getElementById("input-nom").value = entry.nom;
+
+            // S'assurer que la société existe dans le sélecteur
+            const selectSoc = document.getElementById("input-societe");
+            if (![...selectSoc.options].some(o => o.value === entry.societe)) {
+                const opt = document.createElement("option");
+                opt.value = entry.societe;
+                opt.textContent = entry.societe;
+                selectSoc.appendChild(opt);
+            }
+            selectSoc.value = entry.societe;
+
+            editingAnnivState = { dateKey, index };
+
+            document.getElementById("form-anniv-title").innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Modifier l'anniversaire de <span class="text-indigo-600">${escapeHtml(entry.nom)}</span>
+            `;
+            document.getElementById("btn-submit-anniv-text").textContent = "Enregistrer";
+            document.getElementById("btn-cancel-edit-anniv").classList.remove("hidden");
+
+            document.getElementById("form-anniversaire").scrollIntoView({ behavior: "smooth", block: "center" });
+            document.getElementById("input-nom").focus();
+        }
+
+        function resetAnnivForm() {
+            editingAnnivState = null;
+            document.getElementById("input-nom").value = "";
+            document.getElementById("form-anniv-title").innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                Ajouter un anniversaire
+            `;
+            document.getElementById("btn-submit-anniv-text").textContent = "Ajouter";
+            document.getElementById("btn-cancel-edit-anniv").classList.add("hidden");
+        }
+
+        function confirmDeleteAnniversaire(dateKey, index) {
+            const entry = appData.anniversaires[dateKey]?.[index];
+            if (!entry) return;
+
+            openConfirmModal(
+                "Supprimer cet anniversaire ?",
+                `Voulez-vous vraiment retirer ${entry.nom} (${formatDateReadable(dateKey)}) de la liste ?`,
+                () => {
+                    appData.anniversaires[dateKey].splice(index, 1);
+                    if (appData.anniversaires[dateKey].length === 0) {
+                        delete appData.anniversaires[dateKey];
+                    }
+                    if (editingAnnivState && editingAnnivState.dateKey === dateKey && editingAnnivState.index === index) {
+                        resetAnnivForm();
+                    }
+                    refreshAllUI();
+                    showToast(`Anniversaire de ${entry.nom} supprimé.`, "info");
+                }
+            );
+        }
+
+        function resetFilters() {
+            document.getElementById("search-input").value = "";
+            document.getElementById("filter-mois").value = "";
+            document.getElementById("filter-societe").value = "";
+            renderAnniversaires();
+        }
+
+        function renderAnniversaires() {
+            const container = document.getElementById("anniversaires-list");
+            const searchQuery = document.getElementById("search-input").value.trim().toLowerCase();
+            const filterMois = document.getElementById("filter-mois").value;
+            const filterSociete = document.getElementById("filter-societe").value;
+
+            const sortedDateKeys = Object.keys(appData.anniversaires).sort(compareDateKeys);
+            let html = "";
+            let visibleCount = 0;
+
+            sortedDateKeys.forEach(dateKey => {
+                const [, month] = dateKey.split("-");
+                if (filterMois && month !== filterMois) return;
+
+                const people = appData.anniversaires[dateKey] || [];
+                people.forEach((person, index) => {
+                    if (filterSociete && person.societe !== filterSociete) return;
+
+                    if (searchQuery) {
+                        const matchNom = person.nom.toLowerCase().includes(searchQuery);
+                        const matchSoc = person.societe.toLowerCase().includes(searchQuery);
+                        const matchDate = formatDateReadable(dateKey).toLowerCase().includes(searchQuery) || dateKey.includes(searchQuery);
+                        if (!matchNom && !matchSoc && !matchDate) return;
+                    }
+
+                    visibleCount++;
+                    const badgeClass = getSocieteBadgeClass(person.societe);
+                    const logoFile = appData.logosSocietes[person.societe] || "aucun logo";
+
+                    html += `
+                        <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors group">
+                            <div class="flex items-center gap-4">
+                                <!-- Badge Date -->
+                                <div class="w-32 sm:w-36 shrink-0 flex items-center gap-2">
+                                    <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-semibold">
+                                        ${dateKey}
+                                    </span>
+                                    <span class="text-sm font-semibold text-slate-800">
+                                        ${formatDateReadable(dateKey)}
+                                    </span>
+                                </div>
+
+                                <!-- Nom & Société -->
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span class="text-sm sm:text-base font-medium text-slate-900">${escapeHtml(person.nom)}</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}" title="Logo associé : ${escapeHtml(logoFile)}">
+                                        ${escapeHtml(person.societe)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="flex items-center gap-2 self-end sm:self-center">
+                                <button onclick="startEditAnniversaire('${dateKey}', ${index})" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-200 transition-all flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    <span>Modifier</span>
+                                </button>
+                                <button onclick="confirmDeleteAnniversaire('${dateKey}', ${index})" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-all flex items-center gap-1.5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                    <span>Supprimer</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            if (visibleCount === 0) {
+                html = `
+                    <div class="p-12 text-center">
+                        <p class="text-slate-500 text-sm">Aucun anniversaire ne correspond à vos critères de recherche.</p>
+                        <button onclick="resetFilters()" class="mt-3 text-xs font-semibold text-indigo-600 hover:underline">Afficher tous les anniversaires</button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            document.getElementById("filtered-stats").textContent = `${visibleCount} anniversaire${visibleCount > 1 ? "s" : ""} affiché${visibleCount > 1 ? "s" : ""}`;
+        }
+
+        // =========================================================================
+        // 7. GESTION DES SOCIÉTÉS & LOGOS (CRUD & RENDU)
+        // =========================================================================
+        function handleSaveSociete(event) {
+            event.preventDefault();
+
+            const nomSoc = document.getElementById("input-soc-nom").value.trim().toUpperCase();
+            const logoFile = document.getElementById("input-soc-logo").value.trim();
+
+            if (!nomSoc || !logoFile) {
+                showToast("Veuillez renseigner le nom et le fichier logo.", "error");
+                return;
+            }
+
+            if (editingSocieteKey) {
+                // Si le nom de la société a changé, on met à jour la clé et les anniversaires associés
+                if (editingSocieteKey !== nomSoc) {
+                    delete appData.logosSocietes[editingSocieteKey];
+                    Object.values(appData.anniversaires).forEach(list => {
+                        list.forEach(p => {
+                            if (p.societe === editingSocieteKey) {
+                                p.societe = nomSoc;
+                            }
+                        });
+                    });
+                }
+                appData.logosSocietes[nomSoc] = logoFile;
+                showToast(`Société ${nomSoc} mise à jour.`, "success");
+            } else {
+                appData.logosSocietes[nomSoc] = logoFile;
+                showToast(`Société ${nomSoc} ajoutée.`, "success");
+            }
+
+            resetSocieteForm();
+            refreshAllUI();
+        }
+
+        function startEditSociete(socKey) {
+            const logoFile = appData.logosSocietes[socKey];
+            if (logoFile === undefined) return;
+
+            editingSocieteKey = socKey;
+            document.getElementById("input-soc-nom").value = socKey;
+            document.getElementById("input-soc-logo").value = logoFile;
+
+            document.getElementById("form-soc-title").innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Modifier la société <span class="text-indigo-600">${escapeHtml(socKey)}</span>
+            `;
+            document.getElementById("btn-submit-soc-text").textContent = "Enregistrer";
+            document.getElementById("btn-cancel-edit-soc").classList.remove("hidden");
+            document.getElementById("input-soc-nom").focus();
+        }
+
+        function resetSocieteForm() {
+            editingSocieteKey = null;
+            document.getElementById("input-soc-nom").value = "";
+            document.getElementById("input-soc-logo").value = "";
+            document.getElementById("form-soc-title").innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Ajouter une société
+            `;
+            document.getElementById("btn-submit-soc-text").textContent = "Ajouter";
+            document.getElementById("btn-cancel-edit-soc").classList.add("hidden");
+        }
+
+        function confirmDeleteSociete(socKey) {
+            // Compter combien de personnes sont rattachées à cette société
+            let countUsage = 0;
+            Object.values(appData.anniversaires).forEach(list => {
+                list.forEach(p => {
+                    if (p.societe === socKey) countUsage++;
+                });
+            });
+
+            const warningMsg = countUsage > 0
+                ? `Attention : ${countUsage} personne(s) sont associées à "${socKey}". Voulez-vous quand même supprimer cette société de logosSocietes ?`
+                : `Voulez-vous vraiment supprimer la société "${socKey}" ?`;
+
+            openConfirmModal("Supprimer cette société ?", warningMsg, () => {
+                delete appData.logosSocietes[socKey];
+                if (editingSocieteKey === socKey) resetSocieteForm();
+                refreshAllUI();
+                showToast(`Société ${socKey} supprimée.`, "info");
+            });
+        }
+
+        function renderSocietes() {
+            const container = document.getElementById("societes-list");
+            const keys = Object.keys(appData.logosSocietes);
+
+            if (keys.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Aucune société enregistrée.</div>`;
+                return;
+            }
+
+            let html = "";
+            keys.forEach(socKey => {
+                const logoFile = appData.logosSocietes[socKey];
+                const badgeClass = getSocieteBadgeClass(socKey);
+
+                // Compter les collaborateurs associés
+                let memberCount = 0;
+                Object.values(appData.anniversaires).forEach(list => {
+                    list.forEach(p => {
+                        if (p.societe === socKey) memberCount++;
+                    });
+                });
+
+                html += `
+                    <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeClass}">
+                                ${escapeHtml(socKey)}
+                            </span>
+                            <div class="flex items-center gap-1.5 text-sm text-slate-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <code class="bg-slate-100 px-2 py-0.5 rounded text-slate-800 text-xs">${escapeHtml(logoFile)}</code>
+                            </div>
+                            <span class="text-xs text-slate-400">(${memberCount} collaborateur${memberCount > 1 ? "s" : ""})</span>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <button onclick="startEditSociete('${escapeJsString(socKey)}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition-colors">
+                                Modifier
+                            </button>
+                            <button onclick="confirmDeleteSociete('${escapeJsString(socKey)}')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                                Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // =========================================================================
+        // 8. IMPORT / EXPORT / APERÇU JSON
+        // =========================================================================
+        function setupFileInput() {
+            const fileInput = document.getElementById("file-import");
+            fileInput.addEventListener("change", (e) => {
+                const file = e.target.files?.[0];
+                if (file) processImportedFile(file);
+                fileInput.value = "";
+            });
+        }
+
+        function setupDragAndDrop() {
+            const overlay = document.getElementById("dropzone-overlay");
+            let dragCounter = 0;
+
+            window.addEventListener("dragenter", (e) => {
+                e.preventDefault();
+                dragCounter++;
+                overlay.classList.remove("hidden");
+                overlay.classList.add("flex");
+            });
+
+            window.addEventListener("dragleave", (e) => {
+                e.preventDefault();
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    overlay.classList.add("hidden");
+                    overlay.classList.remove("flex");
+                }
+            });
+
+            window.addEventListener("dragover", (e) => {
+                e.preventDefault();
+            });
+
+            window.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dragCounter = 0;
+                overlay.classList.add("hidden");
+                overlay.classList.remove("flex");
+
+                const file = e.dataTransfer?.files?.[0];
+                if (file) {
+                    processImportedFile(file);
+                }
+            });
+        }
+
+        function processImportedFile(file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    if (!parsed || typeof parsed !== "object" || !parsed.anniversaires) {
+                        throw new Error("Structure JSON invalide : la clé 'anniversaires' est manquante.");
+                    }
+
+                    appData = {
+                        logosSocietes: parsed.logosSocietes && typeof parsed.logosSocietes === "object"
+                            ? parsed.logosSocietes
+                            : { ...DEFAULT_DATA.logosSocietes },
+                        anniversaires: parsed.anniversaires
+                    };
+
+                    resetAnnivForm();
+                    resetSocieteForm();
+                    refreshAllUI();
+                    showToast(`Fichier "${file.name}" importé avec succès !`, "success");
+                } catch (err) {
+                    showToast(`Erreur de lecture JSON : ${err.message}`, "error");
+                }
+            };
+            reader.readAsText(file, "UTF-8");
+        }
+
+        function downloadJson() {
+            const jsonStr = getFormattedJsonString();
+            const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "anniversaires.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("Téléchargement de anniversaires.json lancé !", "success");
+        }
+
+        function copyJsonToClipboard() {
+            const jsonStr = getFormattedJsonString();
+            const textarea = document.createElement("textarea");
+            textarea.value = jsonStr;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand("copy");
+                showToast("Code JSON copié dans le presse-papiers !", "success");
+            } catch (err) {
+                showToast("Impossible de copier automatiquement.", "error");
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        function openJsonModal() {
+            const modal = document.getElementById("json-modal");
+            const pre = document.getElementById("json-preview-content");
+            pre.textContent = getFormattedJsonString();
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeJsonModal() {
+            const modal = document.getElementById("json-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function resetToDefaultData() {
+            openConfirmModal(
+                "Restaurer les données d'origine ?",
+                "Toutes vos modifications non exportées seront remplacées par la liste initiale.",
+                () => {
+                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    resetAnnivForm();
+                    resetSocieteForm();
+                    resetFilters();
+                    refreshAllUI();
+                    showToast("Données d'origine restaurées.", "info");
+                }
+            );
+        }
+
+        // =========================================================================
+        // 9. MODALE DE CONFIRMATION & TOASTS
+        // =========================================================================
+        function openConfirmModal(title, text, onConfirm) {
+            document.getElementById("confirm-modal-title").textContent = title;
+            document.getElementById("confirm-modal-text").textContent = text;
+            pendingConfirmAction = onConfirm;
+
+            const btn = document.getElementById("confirm-modal-btn");
+            btn.onclick = () => {
+                if (pendingConfirmAction) pendingConfirmAction();
+                closeConfirmModal();
+            };
+
+            const modal = document.getElementById("confirm-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            const modal = document.getElementById("confirm-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+
+            const styles = {
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                info: "bg-slate-800 text-white"
+            };
+
+            toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto fade-in`;
+            toast.textContent = message;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Sécurisation XSS simple pour l'affichage HTML
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function escapeJsString(str) {
+            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>
