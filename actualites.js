@@ -20,6 +20,12 @@ const actualites = [
     },
     { 
         categorie: "Direction", 
+        debut: "14/12/2026", 
+        fin: "16/12/2026", 
+        message: "🎁 Tombola ce mercredi 16 décembre à 14h30" 
+    },
+    { 
+        categorie: "Direction", 
         debut: "24/12/2026", 
         fin: "25/12/2026", 
         message: "🎅 Joyeux Noêl à tous !" 
