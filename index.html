@@ -245,7 +245,20 @@ setInterval(basculerCarte, 10000);
 mettreAJour();
 remplirVisiteurs();
 remplirActualites();
-setTimeout(() => location.reload(), 300000);
+//setTimeout(() => location.reload(), 300000);
+    // Actualisation silencieuse des données toutes les 15 minutes sans quitter le plein écran
+setInterval(() => {
+    ['anniversaires.js', 'visiteurs.js', 'actualites.js'].forEach(fichier => {
+        const script = document.createElement('script');
+        script.src = fichier + '?t=' + Date.now();
+        script.onload = () => {
+            mettreAJour();
+            remplirVisiteurs();
+            remplirActualites();
+        };
+        document.body.appendChild(script);
+    });
+}, 330000);
 </script>
 </body>
 </html>
