@@ -17,6 +17,14 @@ const visiteursProgrammes = [
         societe: "Fives ECL", 
         hote: "Patrick RODRIGUES", 
         heure: "14h00" 
+    },
+     { 
+        debut: "22/12/2026", 
+        fin: "24/12/2026", 
+        nom: "Xavier lecocq", 
+        societe: "Purina", 
+        hote: "Vincent Chieux", 
+        heure: "09h00" 
     }
 ];
 
