@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Éditeur d'Actualités Intranet (JSON)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================================
+           VARIABLES & RESET MODERNE (Design Intranet Indigo / Ardoise)
+           ========================================================================= */
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --border-color: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-main: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #eef2ff;
+            --primary-border: #c7d2fe;
+            --danger: #e11d48;
+            --danger-hover: #be123c;
+            --danger-light: #fff1f2;
+            --success: #059669;
+            --success-light: #ecfdf5;
+            --warning: #d97706;
+            --warning-light: #fffbeb;
+            --radius-sm: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-body);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Scrollbars personnalisées */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-subtle); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* =========================================================================
+           LAYOUT & EN-TÊTE
+           ========================================================================= */
+        .container {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1rem 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+        }
+
+        .brand-icon {
+            width: 2.65rem;
+            height: 2.65rem;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.25;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .brand code {
+            background-color: var(--bg-subtle);
+            color: var(--primary);
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.35rem;
+            font-weight: 600;
+            font-size: 0.78rem;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* =========================================================================
+           BOUTONS
+           ========================================================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            user-select: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.22);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-subtle);
+            color: var(--text-body);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-outline {
+            background-color: var(--bg-card);
+            border-color: var(--border-strong);
+            color: var(--text-body);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+        }
+
+        .btn-sm {
+            padding: 0.38rem 0.65rem;
+            font-size: 0.78rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-icon {
+            padding: 0.4rem;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .btn-icon:hover:not(:disabled) {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .btn-icon.edit:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary-border);
+        }
+
+        .btn-icon.delete:hover {
+            background-color: var(--danger-light);
+            color: var(--danger);
+            border-color: #fecdd3;
+        }
+
+        .btn-icon:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* =========================================================================
+           CONTENU PRINCIPAL & CARTES STATISTIQUES
+           ========================================================================= */
+        main {
+            flex: 1;
+            padding: 1.75rem 0 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.1rem 1.25rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary-border);
+            transform: translateY(-1px);
+        }
+
+        .stat-info span.label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .stat-info span.value {
+            display: block;
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 0.15rem;
+            line-height: 1.2;
+        }
+
+        .stat-badge-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =========================================================================
+           CARTES & FORMULAIRES
+           ========================================================================= */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.35rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .card-title {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 999px;
+            background-color: var(--primary);
+        }
+
+        .dot.editing {
+            background-color: #f59e0b;
+        }
+
+        .card-body {
+            padding: 1.35rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .col-span-12 { grid-column: span 12; }
+        .col-span-6 { grid-column: span 6; }
+        .col-span-4 { grid-column: span 4; }
+        .col-span-3 { grid-column: span 3; }
+
+        @media (max-width: 768px) {
+            .col-span-6, .col-span-4, .col-span-3 { grid-column: span 12; }
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.6rem 0.85rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.88rem;
+            transition: all 0.15s ease;
+            outline: none;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        /* Sélecteur segmenté Permanente / Programmée */
+        .segmented-control {
+            display: inline-flex;
+            background-color: var(--bg-subtle);
+            padding: 0.25rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .segmented-btn {
+            flex: 1;
+            padding: 0.45rem 0.75rem;
+            border: none;
+            background: transparent;
+            border-radius: 0.55rem;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .segmented-btn.active {
+            background-color: #ffffff;
+            color: var(--primary);
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Barre d'emojis */
+        .emoji-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 0.5rem;
+        }
+
+        .emoji-bar-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-right: 0.25rem;
+        }
+
+        .emoji-btn {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 0.45rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.15s ease;
+            line-height: 1.2;
+        }
+
+        .emoji-btn:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary-border);
+            transform: scale(1.1);
+        }
+
+        /* =========================================================================
+           FILTRES & LISTE DES ACTUALITÉS
+           ========================================================================= */
+        .filters-bar {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 0.9rem 1.15rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .search-wrapper svg {
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .search-wrapper input {
+            padding-left: 2.35rem;
+        }
+
+        .filter-select {
+            width: auto;
+            min-width: 170px;
+        }
+
+        @media (max-width: 640px) {
+            .filter-select { width: 100%; }
+        }
+
+        .list-header-bar {
+            padding: 0.75rem 1.35rem;
+            background-color: var(--bg-page);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .link-reset {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .link-reset:hover {
+            color: var(--danger);
+        }
+
+        .news-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .news-item {
+            padding: 1.05rem 1.35rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            transition: background-color 0.15s ease;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .news-item.is-expired {
+            background-color: #fafafa;
+        }
+
+        .news-item.is-expired .news-message {
+            color: var(--text-muted);
+        }
+
+        .news-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.9rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .order-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.15rem;
+            padding-top: 0.1rem;
+        }
+
+        .order-index {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #94a3b8;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .news-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .news-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .news-message {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .news-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 680px) {
+            .news-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .news-actions {
+                justify-content: flex-end;
+                border-top: 1px dashed var(--border-color);
+                padding-top: 0.65rem;
+            }
+        }
+
+        /* =========================================================================
+           BADGES (Catégories & Statuts)
+           ========================================================================= */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            line-height: 1.3;
+        }
+
+        /* Catégories */
+        .cat-securite { background-color: #fffbeb; color: #b45309; border-color: #fde68a; }
+        .cat-direction { background-color: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+        .cat-rh { background-color: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; }
+        .cat-evenement { background-color: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .cat-info { background-color: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+        .cat-default { background-color: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+
+        /* Statuts de diffusion */
+        .status-permanent { background-color: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+        .status-active { background-color: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .status-upcoming { background-color: #fefce8; color: #a16207; border-color: #fef08a; }
+        .status-expired { background-color: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+
+        .status-dot {
+            width: 0.42rem;
+            height: 0.42rem;
+            border-radius: 999px;
+            background-color: currentColor;
+        }
+
+        /* =========================================================================
+           MODALES & OVERLAY DRAG & DROP
+           ========================================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            width: 100%;
+            max-width: 720px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: popIn 0.18s ease-out;
+        }
+
+        .modal-box.modal-sm {
+            max-width: 440px;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.97) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 1rem 1.35rem;
+            background-color: var(--bg-page);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .modal-body {
+            padding: 1.35rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .json-code-box {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 1.15rem;
+            border-radius: var(--radius-md);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            line-height: 1.55;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .json-key { color: #93c5fd; }
+        .json-string { color: #86efac; }
+        .json-punct { color: #94a3b8; }
+
+        .modal-footer {
+            padding: 0.9rem 1.35rem;
+            background-color: var(--bg-page);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.65rem;
+        }
+
+        /* Drag & drop overlay */
+        .dropzone-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(49, 46, 129, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .dropzone-overlay.active {
+            display: flex;
+        }
+
+        .dropzone-card {
+            background-color: #ffffff;
+            border: 2px dashed var(--primary);
+            border-radius: 1.25rem;
+            padding: 2.5rem 2rem;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Notifications Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            z-index: 70;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 0.75rem 1.1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #ffffff;
+            background-color: #1e293b;
+            box-shadow: var(--shadow-md);
+            pointer-events: auto;
+            animation: popIn 0.2s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toast.success { background-color: #059669; }
+        .toast.error { background-color: #e11d48; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Notifications Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Overlay Glisser-Déposer -->
+    <div id="dropzone-overlay" class="dropzone-overlay">
+        <div class="dropzone-card">
+            <div style="width: 3.5rem; height: 3.5rem; border-radius: 999px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+            </div>
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.35rem;">Déposez votre fichier actualites.json</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Les actualités importées remplaceront la liste actuelle.</p>
+        </div>
+    </div>
+
+    <!-- En-tête -->
+    <header>
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1>Gestionnaire d'Actualités Intranet</h1>
+                    <p>Éditeur visuel pour <code>actualites.json</code> &bull; Date du jour : <strong id="today-display" style="color: var(--text-body);"></strong></p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <label for="file-import" class="btn btn-secondary">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Importer JSON</span>
+                    <input type="file" id="file-import" accept=".json,application/json" class="hidden">
+                </label>
+
+                <button type="button" onclick="openJsonModal()" class="btn btn-outline">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    <span>Aperçu JSON</span>
+                </button>
+
+                <button type="button" onclick="copyJsonToClipboard()" class="btn btn-outline" title="Copier le JSON dans le presse-papiers">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>Copier</span>
+                </button>
+
+                <button type="button" onclick="downloadJson()" class="btn btn-primary">
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Télécharger actualites.json</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="container">
+
+        <!-- Cartes statistiques -->
+        <section class="stats-grid" aria-label="Statistiques des actualités">
+            <div class="stat-card" onclick="quickFilterStatus('')" title="Afficher toutes les actualités">
+                <div class="stat-info">
+                    <span class="label">Total actualités</span>
+                    <span class="value" id="stat-total">0</span>
+                </div>
+                <div class="stat-badge-icon" style="background: var(--primary-light); color: var(--primary);">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card" onclick="quickFilterStatus('active')" title="Filtrer les actualités diffusées aujourd'hui">
+                <div class="stat-info">
+                    <span class="label">Actives aujourd'hui</span>
+                    <span class="value" id="stat-active" style="color: var(--success);">0</span>
+                </div>
+                <div class="stat-badge-icon" style="background: var(--success-light); color: var(--success);">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card" onclick="quickFilterStatus('permanent')" title="Filtrer les actualités permanentes">
+                <div class="stat-info">
+                    <span class="label">Permanentes</span>
+                    <span class="value" id="stat-permanent" style="color: #0369a1;">0</span>
+                </div>
+                <div class="stat-badge-icon" style="background: #e0f2fe; color: #0369a1;">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card" onclick="quickFilterStatus('scheduled_all')" title="Filtrer les actualités programmées ou expirées">
+                <div class="stat-info">
+                    <span class="label">Programmées / Expirées</span>
+                    <span class="value" id="stat-scheduled" style="color: var(--warning);">0</span>
+                </div>
+                <div class="stat-badge-icon" style="background: var(--warning-light); color: var(--warning);">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Formulaire d'ajout / édition -->
+        <section class="card" id="editor-card">
+            <div class="card-header">
+                <h2 class="card-title" id="form-title">
+                    <span class="dot" id="form-dot"></span>
+                    <span>Ajouter une actualité</span>
+                </h2>
+                <button type="button" id="btn-cancel-edit" onclick="resetForm()" class="btn btn-secondary btn-sm hidden">
+                    Annuler la modification
+                </button>
+            </div>
+
+            <div class="card-body">
+                <form id="news-form" onsubmit="handleSaveNews(event)" class="form-grid">
+                    
+                    <!-- Catégorie -->
+                    <div class="form-group col-span-4">
+                        <label for="input-categorie">Catégorie</label>
+                        <select id="input-categorie" onchange="handleCategorySelectChange()" class="form-control">
+                            <option value="Direction">Direction</option>
+                            <option value="Sécurité">Sécurité</option>
+                            <option value="RH">RH</option>
+                            <option value="Événement">Événement</option>
+                            <option value="Info">Info</option>
+                            <option value="__custom__">+ Autre catégorie personnalisée...</option>
+                        </select>
+                        <input type="text" id="input-categorie-custom" placeholder="Nom de la catégorie..." class="form-control hidden" style="margin-top: 0.5rem;">
+                    </div>
+
+                    <!-- Type de diffusion -->
+                    <div class="form-group col-span-4">
+                        <label>Type de diffusion</label>
+                        <div class="segmented-control">
+                            <button type="button" id="mode-permanent" class="segmented-btn active" onclick="setScheduleMode(false)">
+                                <span>📌 Permanente</span>
+                            </button>
+                            <button type="button" id="mode-scheduled" class="segmented-btn" onclick="setScheduleMode(true)">
+                                <span>📅 Programmée (dates)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dates (masquées si permanente) -->
+                    <div id="dates-wrapper" class="col-span-4 hidden" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                        <div class="form-group">
+                            <label for="input-debut">Date de début</label>
+                            <input type="date" id="input-debut" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-fin">Date de fin</label>
+                            <input type="date" id="input-fin" class="form-control">
+                        </div>
+                    </div>
+
+                    <!-- Message + Barre d'emojis -->
+                    <div class="form-group col-span-12">
+                        <label for="input-message">Message à afficher</label>
+                        <input type="text" id="input-message" required placeholder="Ex: ⚠️ Le port des EPI est obligatoire dans l'atelier." class="form-control">
+                        
+                        <div class="emoji-bar">
+                            <span class="emoji-bar-label">Insertion rapide :</span>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('⚠️')">⚠️</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('⏱️')">⏱️</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('📋')">📋</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('🎄')">🎄</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('🎁')">🎁</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('🎅')">🎅</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('🥂')">🥂</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('💫')">💫</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('☃️')">☃️</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('❄️')">❄️</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('📢')">📢</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('🎉')">🎉</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('📅')">📅</button>
+                            <button type="button" class="emoji-btn" onclick="insertEmoji('✅')">✅</button>
+                        </div>
+                    </div>
+
+                    <!-- Bouton de soumission -->
+                    <div class="col-span-12" style="display: flex; justify-content: flex-end; gap: 0.75rem; padding-top: 0.25rem;">
+                        <button type="submit" class="btn btn-primary" id="btn-submit">
+                            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span id="btn-submit-text">Ajouter l'actualité</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Barre de recherche et filtres -->
+        <section class="filters-bar" aria-label="Filtres de recherche">
+            <div class="search-wrapper">
+                <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" id="filter-search" oninput="renderList()" placeholder="Rechercher dans les messages ou catégories..." class="form-control">
+            </div>
+
+            <select id="filter-categorie" onchange="renderList()" class="form-control filter-select">
+                <option value="">Toutes les catégories</option>
+            </select>
+
+            <select id="filter-statut" onchange="renderList()" class="form-control filter-select">
+                <option value="">Tous les statuts</option>
+                <option value="active">Actives aujourd'hui (Permanentes + En cours)</option>
+                <option value="permanent">Permanentes uniquement</option>
+                <option value="scheduled_active">Programmées en cours</option>
+                <option value="upcoming">Programmées à venir</option>
+                <option value="expired">Expirées</option>
+                <option value="scheduled_all">Toutes les programmées / expirées</option>
+            </select>
+
+            <button type="button" onclick="resetFilters()" class="btn btn-secondary btn-sm">
+                Réinitialiser
+            </button>
+        </section>
+
+        <!-- Liste des actualités -->
+        <section class="card">
+            <div class="list-header-bar">
+                <span id="list-summary">0 actualité affichée</span>
+                <button type="button" onclick="confirmRestoreDefault()" class="link-reset">
+                    Restaurer les données d'origine
+                </button>
+            </div>
+
+            <div id="news-list" class="news-list">
+                <!-- Rendu dynamique en JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================================
+         MODALE : APERÇU JSON
+         ========================================================================= -->
+    <div id="json-modal" class="modal-backdrop" onclick="if(event.target===this) closeJsonModal()">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Aperçu de <code style="color: var(--primary);">actualites.json</code></h3>
+                <button type="button" class="btn-icon" onclick="closeJsonModal()" aria-label="Fermer">
+                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="json-preview-content" class="json-code-box"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="copyJsonToClipboard()" class="btn btn-outline">Copier le JSON</button>
+                <button type="button" onclick="downloadJson()" class="btn btn-primary">Télécharger actualites.json</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODALE : CONFIRMATION
+         ========================================================================= -->
+    <div id="confirm-modal" class="modal-backdrop" onclick="if(event.target===this) closeConfirmModal()">
+        <div class="modal-box modal-sm">
+            <div class="modal-header">
+                <h3 id="confirm-title">Confirmation</h3>
+                <button type="button" class="btn-icon" onclick="closeConfirmModal()" aria-label="Fermer">
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message" style="font-size: 0.9rem; color: var(--text-body);"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeConfirmModal()" class="btn btn-secondary">Annuler</button>
+                <button type="button" id="confirm-action-btn" class="btn btn-primary" style="background-color: var(--danger);">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DONNÉES PRÉCHARGÉES EXACTES (d'après actualites.js)
+        // =========================================================================
+        const DEFAULT_ACTUALITES = [
+            {
+                "categorie": "Sécurité",
+                "message": "⚠️ Le port des EPI est obligatoire dans l'atelier."
+            },
+            {
+                "categorie": "Direction",
+                "message": "⏱️ N'oubliez pas de pointer tous les soirs."
+            },
+            {
+                "categorie": "Direction",
+                "message": "📋 N'oubliez pas de remplir votre ordre de mission avant de partir en chantier."
+            },
+            {
+                "categorie": "Direction",
+                "debut": "11/12/2026",
+                "fin": "24/12/2026",
+                "message": "🎄Bonnes fêtes de fin d'année à tous !"
+            },
+            {
+                "categorie": "Direction",
+                "debut": "11/12/2026",
+                "fin": "16/12/2026",
+                "message": "🎁 Tombola ce mercredi 16 décembre à 14h30"
+            },
+            {
+                "categorie": "Direction",
+                "debut": "24/12/2026",
+                "fin": "25/12/2026",
+                "message": "🎅 Joyeux Noêl à tous !"
+            },
+            {
+                "categorie": "Direction",
+                "debut": "31/12/2026",
+                "fin": "01/01/2027",
+                "message": "🥂 Bon réveillon de la St-Sylvestre à tous !"
+            },
+            {
+                "categorie": "Direction",
+                "debut": "01/01/2027",
+                "fin": "15/01/2027",
+                "message": "💫 Meilleurs Voeux à tous !"
+            },
+            {
+                "categorie": "Sécurité",
+                "debut": "01/12/2026",
+                "fin": "15/03/2027",
+                "message": "☃️ C'est l'hiver, Adaptez votre conduite ❄️ !"
+            }
+        ];
+
+        const BASE_CATEGORIES = ["Direction", "Sécurité", "RH", "Événement", "Info"];
+
+        // État applicatif
+        let actualites = JSON.parse(JSON.stringify(DEFAULT_ACTUALITES));
+        let editingIndex = null;
+        let isScheduledMode = false;
+        let pendingConfirmCallback = null;
+
+        // =========================================================================
+        // 2. INITIALISATION
+        // =========================================================================
+        document.addEventListener("DOMContentLoaded", () => {
+            displayTodayDate();
+            setScheduleMode(false);
+            setupFileImport();
+            setupDragAndDrop();
+            refreshUI();
+        });
+
+        function displayTodayDate() {
+            const now = new Date();
+            const formatted = now.toLocaleDateString("fr-FR", {
+                weekday: "long",
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            });
+            document.getElementById("today-display").textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+        }
+
+        function refreshUI() {
+            syncCategorySelectors();
+            updateStats();
+            renderList();
+        }
+
+        // =========================================================================
+        // 3. GESTION DES DATES (Conversion JJ/MM/AAAA <-> AAAA-MM-JJ & Statuts)
+        // =========================================================================
+        function frDateToIso(frDate) {
+            if (!frDate || typeof frDate !== "string") return "";
+            const parts = frDate.trim().split("/");
+            if (parts.length !== 3) return "";
+            const [jj, mm, aaaa] = parts;
+            return `${aaaa}-${mm.padStart(2, "0")}-${jj.padStart(2, "0")}`;
+        }
+
+        function isoDateToFr(isoDate) {
+            if (!isoDate || typeof isoDate !== "string") return "";
+            const parts = isoDate.trim().split("-");
+            if (parts.length !== 3) return "";
+            const [aaaa, mm, jj] = parts;
+            return `${jj.padStart(2, "0")}/${mm.padStart(2, "0")}/${aaaa}`;
+        }
+
+        function parseFrDateToMidnight(frDate) {
+            if (!frDate) return null;
+            const parts = frDate.split("/");
+            if (parts.length !== 3) return null;
+            const day = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10) - 1;
+            const year = parseInt(parts[2], 10);
+            const d = new Date(year, month, day);
+            d.setHours(0, 0, 0, 0);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function getTodayMidnight() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return today;
+        }
+
+        function getNewsStatus(item) {
+            // Si pas de dates début / fin => Permanente
+            if (!item.debut && !item.fin) {
+                return {
+                    code: "permanent",
+                    label: "Permanente",
+                    cssClass: "status-permanent",
+                    isActiveToday: true
+                };
+            }
+
+            const today = getTodayMidnight();
+            const start = parseFrDateToMidnight(item.debut);
+            const end = parseFrDateToMidnight(item.fin);
+
+            if (start && today < start) {
+                return {
+                    code: "upcoming",
+                    label: `Programmée du ${item.debut} au ${item.fin || "..."}`,
+                    cssClass: "status-upcoming",
+                    isActiveToday: false
+                };
+            }
+
+            if (end && today > end) {
+                return {
+                    code: "expired",
+                    label: `Expirée (du ${item.debut || "..."} au ${item.fin})`,
+                    cssClass: "status-expired",
+                    isActiveToday: false
+                };
+            }
+
+            return {
+                code: "scheduled_active",
+                label: `Active jusqu'au ${item.fin} (depuis le ${item.debut})`,
+                cssClass: "status-active",
+                isActiveToday: true
+            };
+        }
+
+        function getCategoryBadgeClass(cat) {
+            const normalized = (cat || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (normalized.includes("securite")) return "cat-securite";
+            if (normalized.includes("direction")) return "cat-direction";
+            if (normalized === "rh" || normalized.includes("ressources")) return "cat-rh";
+            if (normalized.includes("evenement")) return "cat-evenement";
+            if (normalized.includes("info")) return "cat-info";
+            return "cat-default";
+        }
+
+        // =========================================================================
+        // 4. STATISTIQUES & CATÉGORIES DYNAMIQUES
+        // =========================================================================
+        function updateStats() {
+            let total = actualites.length;
+            let activeToday = 0;
+            let permanent = 0;
+            let scheduledOrExpired = 0;
+
+            actualites.forEach(item => {
+                const st = getNewsStatus(item);
+                if (st.isActiveToday) activeToday++;
+                if (st.code === "permanent") {
+                    permanent++;
+                } else {
+                    scheduledOrExpired++;
+                }
+            });
+
+            document.getElementById("stat-total").textContent = total;
+            document.getElementById("stat-active").textContent = activeToday;
+            document.getElementById("stat-permanent").textContent = permanent;
+            document.getElementById("stat-scheduled").textContent = scheduledOrExpired;
+        }
+
+        function syncCategorySelectors() {
+            const allCategories = new Set(BASE_CATEGORIES);
+            actualites.forEach(item => {
+                if (item.categorie) allCategories.add(item.categorie);
+            });
+
+            const selectForm = document.getElementById("input-categorie");
+            const selectFilter = document.getElementById("filter-categorie");
+
+            const prevFormVal = selectForm.value;
+            const prevFilterVal = selectFilter.value;
+
+            selectForm.innerHTML = "";
+            allCategories.forEach(cat => {
+                const opt = document.createElement("option");
+                opt.value = cat;
+                opt.textContent = cat;
+                selectForm.appendChild(opt);
+            });
+            const customOpt = document.createElement("option");
+            customOpt.value = "__custom__";
+            customOpt.textContent = "+ Autre catégorie personnalisée...";
+            selectForm.appendChild(customOpt);
+
+            if (prevFormVal && ([...allCategories].includes(prevFormVal) || prevFormVal === "__custom__")) {
+                selectForm.value = prevFormVal;
+            }
+
+            selectFilter.innerHTML = '<option value="">Toutes les catégories</option>';
+            allCategories.forEach(cat => {
+                const opt = document.createElement("option");
+                opt.value = cat;
+                opt.textContent = cat;
+                selectFilter.appendChild(opt);
+            });
+            if ([...allCategories].includes(prevFilterVal)) {
+                selectFilter.value = prevFilterVal;
+            }
+        }
+
+        // =========================================================================
+        // 5. FORMULAIRE D'AJOUT / ÉDITION
+        // =========================================================================
+        function handleCategorySelectChange() {
+            const select = document.getElementById("input-categorie");
+            const customInput = document.getElementById("input-categorie-custom");
+            if (select.value === "__custom__") {
+                customInput.classList.remove("hidden");
+                customInput.required = true;
+                customInput.focus();
+            } else {
+                customInput.classList.add("hidden");
+                customInput.required = false;
+                customInput.value = "";
+            }
+        }
+
+        function setScheduleMode(scheduled) {
+            isScheduledMode = scheduled;
+            const btnPerm = document.getElementById("mode-permanent");
+            const btnSched = document.getElementById("mode-scheduled");
+            const datesWrapper = document.getElementById("dates-wrapper");
+            const inputDebut = document.getElementById("input-debut");
+            const inputFin = document.getElementById("input-fin");
+
+            if (scheduled) {
+                btnPerm.classList.remove("active");
+                btnSched.classList.add("active");
+                datesWrapper.classList.remove("hidden");
+                datesWrapper.style.display = "grid";
+                inputDebut.required = true;
+                inputFin.required = true;
+
+                // Préremplir avec la date du jour si vide
+                if (!inputDebut.value) {
+                    const todayIso = new Date().toISOString().split("T")[0];
+                    inputDebut.value = todayIso;
+                }
+                if (!inputFin.value) {
+                    inputFin.value = inputDebut.value;
+                }
+            } else {
+                btnSched.classList.remove("active");
+                btnPerm.classList.add("active");
+                datesWrapper.classList.add("hidden");
+                inputDebut.required = false;
+                inputFin.required = false;
+            }
+        }
+
+        function insertEmoji(emoji) {
+            const input = document.getElementById("input-message");
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+            const text = input.value;
+
+            input.value = text.slice(0, start) + emoji + text.slice(end);
+            input.focus();
+            const newPos = start + emoji.length;
+            input.setSelectionRange(newPos, newPos);
+        }
+
+        function handleSaveNews(event) {
+            event.preventDefault();
+
+            const selectCat = document.getElementById("input-categorie").value;
+            const customCat = document.getElementById("input-categorie-custom").value.trim();
+            const categorie = selectCat === "__custom__" ? customCat : selectCat;
+            const message = document.getElementById("input-message").value.trim();
+
+            if (!categorie) {
+                showToast("Veuillez indiquer une catégorie.", "error");
+                return;
+            }
+            if (!message) {
+                showToast("Veuillez saisir un message.", "error");
+                return;
+            }
+
+            // Construction stricte de l'objet JSON
+            const entry = { categorie };
+
+            if (isScheduledMode) {
+                const debutIso = document.getElementById("input-debut").value;
+                const finIso = document.getElementById("input-fin").value;
+
+                if (!debutIso || !finIso) {
+                    showToast("Veuillez renseigner la date de début et la date de fin.", "error");
+                    return;
+                }
+                if (finIso < debutIso) {
+                    showToast("La date de fin doit être postérieure ou égale à la date de début.", "error");
+                    return;
+                }
+
+                entry.debut = isoDateToFr(debutIso);
+                entry.fin = isoDateToFr(finIso);
+            }
+
+            entry.message = message;
+
+            if (editingIndex !== null && actualites[editingIndex]) {
+                actualites[editingIndex] = entry;
+                showToast("Actualité mise à jour avec succès !", "success");
+            } else {
+                actualites.push(entry);
+                showToast("Nouvelle actualité ajoutée !", "success");
+            }
+
+            resetForm();
+            refreshUI();
+        }
+
+        function startEditNews(index) {
+            const item = actualites[index];
+            if (!item) return;
+
+            editingIndex = index;
+
+            // Catégorie
+            const selectCat = document.getElementById("input-categorie");
+            const customInput = document.getElementById("input-categorie-custom");
+            const optionExists = [...selectCat.options].some(opt => opt.value === item.categorie);
+
+            if (optionExists) {
+                selectCat.value = item.categorie;
+                customInput.classList.add("hidden");
+                customInput.required = false;
+            } else {
+                selectCat.value = "__custom__";
+                customInput.value = item.categorie;
+                customInput.classList.remove("hidden");
+                customInput.required = true;
+            }
+
+            // Dates ou Permanente
+            if (item.debut || item.fin) {
+                setScheduleMode(true);
+                document.getElementById("input-debut").value = frDateToIso(item.debut);
+                document.getElementById("input-fin").value = frDateToIso(item.fin);
+            } else {
+                setScheduleMode(false);
+                document.getElementById("input-debut").value = "";
+                document.getElementById("input-fin").value = "";
+            }
+
+            document.getElementById("input-message").value = item.message;
+
+            // Mise à jour UI du formulaire
+            document.getElementById("form-dot").classList.add("editing");
+            document.getElementById("form-title").querySelector("span:last-child").textContent = `Modifier l'actualité #${index + 1}`;
+            document.getElementById("btn-submit-text").textContent = "Enregistrer les modifications";
+            document.getElementById("btn-cancel-edit").classList.remove("hidden");
+
+            document.getElementById("editor-card").scrollIntoView({ behavior: "smooth", block: "center" });
+            document.getElementById("input-message").focus();
+        }
+
+        function resetForm() {
+            editingIndex = null;
+            document.getElementById("news-form").reset();
+            document.getElementById("input-categorie").value = "Direction";
+            document.getElementById("input-categorie-custom").classList.add("hidden");
+            document.getElementById("input-categorie-custom").required = false;
+            setScheduleMode(false);
+
+            document.getElementById("form-dot").classList.remove("editing");
+            document.getElementById("form-title").querySelector("span:last-child").textContent = "Ajouter une actualité";
+            document.getElementById("btn-submit-text").textContent = "Ajouter l'actualité";
+            document.getElementById("btn-cancel-edit").classList.add("hidden");
+        }
+
+        // =========================================================================
+        // 6. ACTIONS SUR LA LISTE (Monter, Descendre, Dupliquer, Supprimer)
+        // =========================================================================
+        function moveNews(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= actualites.length) return;
+
+            const temp = actualites[index];
+            actualites[index] = actualites[targetIndex];
+            actualites[targetIndex] = temp;
+
+            if (editingIndex === index) editingIndex = targetIndex;
+            else if (editingIndex === targetIndex) editingIndex = index;
+
+            refreshUI();
+        }
+
+        function duplicateNews(index) {
+            const item = actualites[index];
+            if (!item) return;
+
+            const clone = JSON.parse(JSON.stringify(item));
+            actualites.splice(index + 1, 0, clone);
+            refreshUI();
+            showToast("Actualité dupliquée.", "success");
+        }
+
+        function confirmDeleteNews(index) {
+            const item = actualites[index];
+            if (!item) return;
+
+            openConfirmModal(
+                "Supprimer cette actualité ?",
+                `Voulez-vous vraiment supprimer le message « ${item.message} » ?`,
+                () => {
+                    actualites.splice(index, 1);
+                    if (editingIndex === index) resetForm();
+                    else if (editingIndex !== null && editingIndex > index) editingIndex--;
+                    refreshUI();
+                    showToast("Actualité supprimée.");
+                }
+            );
+        }
+
+        function confirmRestoreDefault() {
+            openConfirmModal(
+                "Restaurer les données d'origine ?",
+                "Toutes vos modifications non sauvegardées seront remplacées par le contenu initial de actualites.js.",
+                () => {
+                    actualites = JSON.parse(JSON.stringify(DEFAULT_ACTUALITES));
+                    resetForm();
+                    resetFilters();
+                    refreshUI();
+                    showToast("Données d'origine restaurées.");
+                }
+            );
+        }
+
+        // =========================================================================
+        // 7. FILTRAGE & RENDU DE LA LISTE
+        // =========================================================================
+        function quickFilterStatus(statusValue) {
+            document.getElementById("filter-statut").value = statusValue;
+            renderList();
+        }
+
+        function resetFilters() {
+            document.getElementById("filter-search").value = "";
+            document.getElementById("filter-categorie").value = "";
+            document.getElementById("filter-statut").value = "";
+            renderList();
+        }
+
+        function renderList() {
+            const container = document.getElementById("news-list");
+            const searchQuery = document.getElementById("filter-search").value.trim().toLowerCase();
+            const catFilter = document.getElementById("filter-categorie").value;
+            const statusFilter = document.getElementById("filter-statut").value;
+
+            const isFiltered = Boolean(searchQuery || catFilter || statusFilter);
+            let html = "";
+            let visibleCount = 0;
+
+            actualites.forEach((item, index) => {
+                const status = getNewsStatus(item);
+
+                // Filtre catégorie
+                if (catFilter && item.categorie !== catFilter) return;
+
+                // Filtre statut
+                if (statusFilter) {
+                    if (statusFilter === "active" && !status.isActiveToday) return;
+                    if (statusFilter === "permanent" && status.code !== "permanent") return;
+                    if (statusFilter === "scheduled_active" && status.code !== "scheduled_active") return;
+                    if (statusFilter === "upcoming" && status.code !== "upcoming") return;
+                    if (statusFilter === "expired" && status.code !== "expired") return;
+                    if (statusFilter === "scheduled_all" && status.code === "permanent") return;
+                }
+
+                // Filtre recherche texte
+                if (searchQuery) {
+                    const matchMsg = item.message.toLowerCase().includes(searchQuery);
+                    const matchCat = item.categorie.toLowerCase().includes(searchQuery);
+                    const matchDates = (item.debut || "").includes(searchQuery) || (item.fin || "").includes(searchQuery);
+                    if (!matchMsg && !matchCat && !matchDates) return;
+                }
+
+                visibleCount++;
+                const catClass = getCategoryBadgeClass(item.categorie);
+                const expiredClass = status.code === "expired" ? "is-expired" : "";
+
+                html += `
+                    <div class="news-item ${expiredClass}">
+                        <div class="news-left">
+                            <!-- Contrôles d'ordre -->
+                            <div class="order-controls" title="${isFiltered ? 'Réinitialisez les filtres pour réorganiser l\'ordre' : 'Réorganiser l\'ordre d\'affichage'}">
+                                <button type="button" class="btn-icon" onclick="moveNews(${index}, -1)" ${index === 0 || isFiltered ? "disabled" : ""} aria-label="Monter">
+                                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                                    </svg>
+                                </button>
+                                <span class="order-index">#${index + 1}</span>
+                                <button type="button" class="btn-icon" onclick="moveNews(${index}, 1)" ${index === actualites.length - 1 || isFiltered ? "disabled" : ""} aria-label="Descendre">
+                                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Contenu -->
+                            <div class="news-content">
+                                <div class="news-meta">
+                                    <span class="badge ${catClass}">${escapeHtml(item.categorie)}</span>
+                                    <span class="badge ${status.cssClass}">
+                                        <span class="status-dot"></span>
+                                        <span>${escapeHtml(status.label)}</span>
+                                    </span>
+                                </div>
+                                <div class="news-message">${escapeHtml(item.message)}</div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="news-actions">
+                            <button type="button" class="btn-icon" onclick="duplicateNews(${index})" title="Dupliquer">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                            </button>
+
+                            <button type="button" class="btn btn-outline btn-sm" onclick="startEditNews(${index})">
+                                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                <span>Modifier</span>
+                            </button>
+
+                            <button type="button" class="btn-icon delete" onclick="confirmDeleteNews(${index})" title="Supprimer">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (visibleCount === 0) {
+                html = `
+                    <div style="padding: 3rem 1.5rem; text-align: center;">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Aucune actualité ne correspond à ces critères.</p>
+                        <button type="button" onclick="resetFilters()" class="btn btn-secondary btn-sm" style="margin-top: 0.75rem;">
+                            Afficher toutes les actualités
+                        </button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            document.getElementById("list-summary").textContent = `${visibleCount} actualité${visibleCount > 1 ? "s" : ""} affichée${visibleCount > 1 ? "s" : ""}`;
+        }
+
+        // =========================================================================
+        // 8. EXPORT, APERÇU & IMPORT JSON
+        // =========================================================================
+        function buildCleanJsonArray() {
+            return actualites.map(item => {
+                const clean = {
+                    categorie: item.categorie
+                };
+                if (item.debut && item.fin) {
+                    clean.debut = item.debut;
+                    clean.fin = item.fin;
+                }
+                clean.message = item.message;
+                return clean;
+            });
+        }
+
+        function getFormattedJsonString() {
+            return JSON.stringify(buildCleanJsonArray(), null, 4);
+        }
+
+        function highlightJsonSyntax(jsonStr) {
+            const escaped = escapeHtml(jsonStr);
+            return escaped.replace(
+                /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+                (match) => {
+                    if (/^"/.test(match)) {
+                        if (/:$/.test(match)) {
+                            return `<span class="json-key">${match}</span>`;
+                        } else {
+                            return `<span class="json-string">${match}</span>`;
+                        }
+                    }
+                    return match;
+                }
+            );
+        }
+
+        function openJsonModal() {
+            const jsonStr = getFormattedJsonString();
+            document.getElementById("json-preview-content").innerHTML = highlightJsonSyntax(jsonStr);
+            document.getElementById("json-modal").classList.add("open");
+        }
+
+        function closeJsonModal() {
+            document.getElementById("json-modal").classList.remove("open");
+        }
+
+        function copyJsonToClipboard() {
+            const jsonStr = getFormattedJsonString();
+            const textarea = document.createElement("textarea");
+            textarea.value = jsonStr;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand("copy");
+                showToast("Code JSON copié dans le presse-papiers !", "success");
+            } catch (err) {
+                showToast("Erreur lors de la copie.", "error");
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        function downloadJson() {
+            const jsonStr = getFormattedJsonString();
+            const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "actualites.json";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast("Fichier actualites.json téléchargé !", "success");
+        }
+
+        function setupFileImport() {
+            const fileInput = document.getElementById("file-import");
+            fileInput.addEventListener("change", (e) => {
+                const file = e.target.files?.[0];
+                if (file) processImportedFile(file);
+                fileInput.value = "";
+            });
+        }
+
+        function setupDragAndDrop() {
+            const overlay = document.getElementById("dropzone-overlay");
+            let dragDepth = 0;
+
+            window.addEventListener("dragenter", (e) => {
+                e.preventDefault();
+                dragDepth++;
+                overlay.classList.add("active");
+            });
+
+            window.addEventListener("dragleave", (e) => {
+                e.preventDefault();
+                dragDepth--;
+                if (dragDepth <= 0) {
+                    dragDepth = 0;
+                    overlay.classList.remove("active");
+                }
+            });
+
+            window.addEventListener("dragover", (e) => {
+                e.preventDefault();
+            });
+
+            window.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dragDepth = 0;
+                overlay.classList.remove("active");
+
+                const file = e.dataTransfer?.files?.[0];
+                if (file) processImportedFile(file);
+            });
+        }
+
+        function processImportedFile(file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    let list = null;
+
+                    if (Array.isArray(parsed)) {
+                        list = parsed;
+                    } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.actualites)) {
+                        list = parsed.actualites;
+                    } else {
+                        throw new Error("Le fichier doit contenir un tableau JSON [...] ou une clé 'actualites'.");
+                    }
+
+                    const normalizedList = list.map((item, idx) => {
+                        if (!item || typeof item !== "object" || !item.message) {
+                            throw new Error(`Entrée invalide à l'index ${idx + 1} (champ 'message' manquant).`);
+                        }
+                        const obj = {
+                            categorie: item.categorie ? String(item.categorie).trim() : "Info"
+                        };
+                        if (item.debut && item.fin) {
+                            obj.debut = String(item.debut).trim();
+                            obj.fin = String(item.fin).trim();
+                        }
+                        obj.message = String(item.message).trim();
+                        return obj;
+                    });
+
+                    actualites = normalizedList;
+                    resetForm();
+                    resetFilters();
+                    refreshUI();
+                    showToast(`Fichier "${file.name}" importé (${actualites.length} actualités) !`, "success");
+                } catch (err) {
+                    showToast(`Erreur d'import : ${err.message}`, "error");
+                }
+            };
+            reader.readAsText(file, "UTF-8");
+        }
+
+        // =========================================================================
+        // 9. MODALE DE CONFIRMATION & TOASTS
+        // =========================================================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            pendingConfirmCallback = onConfirm;
+
+            const btn = document.getElementById("confirm-action-btn");
+            btn.onclick = () => {
+                if (pendingConfirmCallback) pendingConfirmCallback();
+                closeConfirmModal();
+            };
+
+            document.getElementById("confirm-modal").classList.add("open");
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmCallback = null;
+            document.getElementById("confirm-modal").classList.remove("open");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.25s ease";
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
