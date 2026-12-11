@@ -4,16 +4,22 @@
 <meta charset="UTF-8">
 <title>Calendrier & Accueil NOREALP</title>
 <style>
-body { background: #f4f6f9; color: #1e293b; font-family: 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; margin: 0; text-align: center; padding-bottom: 11vh; box-sizing: border-box; overflow: hidden; }
+body { background: #f4f6f9; color: #1e293b; font-family: 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; height: 100vh; margin: 0; text-align: center; padding-top: 2.5vh; padding-bottom: 11vh; box-sizing: border-box; overflow: hidden; }
+
+/* En-tête totalement fixe */
+#entete-fixe { display: flex; flex-direction: column; align-items: center; width: 100%; flex-shrink: 0; }
 #logo { max-height: 7.5vh; max-width: 50vw; margin-bottom: 0.8vh; object-fit: contain; }
 #heure { font-size: 5.5vw; font-weight: bold; color: #0066CC; line-height: 1; }
 #date-ligne { display: flex; align-items: center; justify-content: center; gap: 1.5vw; margin: 0.6vh 0 1.4vh 0; }
 #date { font-size: 2.3vw; text-transform: capitalize; color: #475569; font-weight: 500; }
 #semaine-badge { background: #0066CC; color: #ffffff; font-size: 1.3vw; font-weight: bold; padding: 0.3vh 1.1vw; border-radius: 50px; letter-spacing: 1px; }
 
-.carte { background: #ffffff; padding: 1.3vh 3.5vw; border-radius: 16px; margin: 0.6vh; width: 80%; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06); border-left: 10px solid #0066CC; transition: opacity 0.4s ease, border-color 0.4s ease; }
+.carte { background: #ffffff; padding: 1.3vh 3.5vw; border-radius: 16px; margin: 0.6vh; width: 80%; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06); border-left: 10px solid #0066CC; transition: opacity 0.4s ease, border-color 0.4s ease; box-sizing: border-box; }
 .carte.rouge { border-left-color: #D91E36; }
 .carte.bleue-accueil { border-left-color: #0066CC; }
+
+/* Cadre dynamique à hauteur stable */
+#carte-dynamique { flex: 1; max-height: 36vh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 
 .titre { font-size: 1.2vw; color: #64748b; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; }
 .titre.rouge-texte { color: #D91E36; }
@@ -69,16 +75,18 @@ body { background: #f4f6f9; color: #1e293b; font-family: 'Segoe UI', Arial, sans
 </head>
 <body onclick="document.documentElement.requestFullscreen()">
 
-<img id="logo" src="logo.png" alt="NOREALP">
-<div id="heure">00:00</div>
-<div id="date-ligne">
-    <span id="date">Chargement...</span>
-    <span id="semaine-badge">S--</span>
-</div>
+<div id="entete-fixe">
+    <img id="logo" src="logo.png" alt="NOREALP">
+    <div id="heure">00:00</div>
+    <div id="date-ligne">
+        <span id="date">Chargement...</span>
+        <span id="semaine-badge">S--</span>
+    </div>
 
-<div class="carte">
-    <div class="titre">Fêtes du jour</div>
-    <div id="fete" class="valeur">...</div>
+    <div class="carte">
+        <div class="titre">Fêtes du jour</div>
+        <div id="fete" class="valeur">...</div>
+    </div>
 </div>
 
 <div id="carte-dynamique" class="carte rouge">
@@ -130,7 +138,7 @@ function estDansPeriode(item) {
     const dDebut = item.debut ? convertirDateFR(item.debut) : null;
     const dFin = item.fin ? convertirDateFR(item.fin) : dDebut;
 
-    if (!dDebut && !dFin) return true; // Message permanent
+    if (!dDebut && !dFin) return true;
     if (dDebut && !dFin) return aujourdHui >= dDebut;
     if (!dDebut && dFin) return aujourdHui <= dFin;
     return aujourdHui >= dDebut && aujourdHui <= dFin;
@@ -226,7 +234,7 @@ function afficherActualiteSuivante() {
         texteEl.textContent = actu.message;
 
         const depassement = texteEl.scrollWidth - zoneEl.clientWidth;
-        let tempsAffichage = 8000; // 8 secondes par défaut si le texte tient sur la ligne
+        let tempsAffichage = 8000;
 
         if (depassement > 0) {
             const dureeDefilement = Math.max(8, Math.round(depassement / 60) + 4);
